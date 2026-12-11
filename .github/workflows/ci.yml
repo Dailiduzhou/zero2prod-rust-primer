@@ -9,8 +9,18 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # actions/checkout 只按 40 位 SHA-1 识别提交 ID，会把 SHA-256 仓库的
+      # 64 位 ID 误当 ref 名导致 fetch 失败，因此手动以 SHA-256 格式检出
+      - name: Checkout (SHA-256 compatible)
+        env:
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          git fetch --depth=1 origin "${REF}"
+          git checkout FETCH_HEAD
 
       - name: Install mdbook
         uses: taiki-e/install-action@v2

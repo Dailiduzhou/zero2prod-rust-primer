@@ -18,8 +18,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # 同 CI：actions/checkout 不支持 SHA-256 仓库，手动以 SHA-256 格式检出
+      - name: Checkout (SHA-256 compatible)
+        env:
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          git fetch --depth=1 origin main
+          git checkout FETCH_HEAD
 
       - name: Install mdbook
         uses: taiki-e/install-action@v2
