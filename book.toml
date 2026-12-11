@@ -1,0 +1,16 @@
+[book]
+title = "Rust 语法热身：跟着 Stage 01 学"
+authors = ["木犀后端组"]
+description = "以 zero2prod Stage 01 真实工程为素材，从例子与编译器报错入门的 Rust 最小语法书"
+language = "zh"
+src = "src"
+
+[build]
+build-dir = "book"
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"
+
+[output.html.search]
+enable = true
