@@ -2,7 +2,7 @@
 
 Stage 01 的 `tests/api/helpers.rs` 里有两行很普通的代码：
 
-```rust
+```rust,ignore
 let port = listener.local_addr().unwrap().port();
 let server = zero2prod::startup::run(listener).expect("Failed to bind address");
 ```
@@ -13,7 +13,7 @@ let server = zero2prod::startup::run(listener).expect("Failed to bind address");
 
 Go 里 `x := 5` 之后随时可以 `x = 6`。Rust 里，`let` 声明的绑定**默认不可变**：
 
-```rust
+```rust,ignore
 fn main() {
     let x = 5;
     x = 6;
@@ -52,7 +52,7 @@ let port = 8000u16;       // 后缀写法，等价于上一行
 
 Rust 有强大的局部类型推断，但**函数签名必须写全类型**。标注错误会被立即拦下：
 
-```rust
+```rust,ignore
 fn main() {
     let port: u16 = "8000";
     println!("{port}");
@@ -89,7 +89,7 @@ error[E0308]: mismatched types
 
 Rust 是**面向表达式**的语言。几乎所有东西都有值，分号会把表达式变成语句、丢掉它的值：
 
-```rust
+```rust,ignore
 fn main() {
     let port: u16 = {
         let raw = 8000;
@@ -130,7 +130,9 @@ fn add_one_verbose(x: u16) -> u16 {
 `if` 也是表达式，可以当三元运算符用（Go 没有三元运算符，这里反而更简洁）：
 
 ```rust
+let port = 8000;
 let label = if port == 8000 { "default" } else { "custom" };
+assert_eq!(label, "default");
 ```
 
 ## 2.4 遮蔽（Shadowing）：同名再绑定
@@ -151,7 +153,7 @@ fn main() {
 
 重读 `helpers.rs`：
 
-```rust
+```rust,ignore
 let port = listener.local_addr().unwrap().port();
 ```
 

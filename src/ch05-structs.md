@@ -73,7 +73,7 @@ fn main() {
 
 ### 实验：在 `&self` 方法里改字段
 
-```rust
+```rust,ignore
 struct Counter {
     n: u32,
 }
@@ -106,6 +106,10 @@ help: consider changing this to be a mutable reference
 修复分两步，缺一不可：
 
 ```rust
+struct Counter {
+    n: u32,
+}
+
 impl Counter {
     fn bump(&mut self) {       // 1. 接收者改为 &mut self
         self.n += 1;
@@ -124,7 +128,7 @@ fn main() {
 
 结构体写成 `pub struct` 只表示**类型**可见，字段仍然默认私有：
 
-```rust
+```rust,ignore
 mod app {
     pub struct TestApp {
         address: String,

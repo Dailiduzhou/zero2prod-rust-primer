@@ -2,7 +2,7 @@
 
 Stage 01 的测试断言里藏着一个新类型：
 
-```rust
+```rust,ignore
 assert_eq!(Some(0), response.content_length());
 ```
 
@@ -32,7 +32,7 @@ fn label(m: Method) -> String {
 
 `match` 不是 Go 的 `switch`：它是表达式，且**必须覆盖所有可能性**，少一种都编译不过：
 
-```rust
+```rust,ignore
 fn describe(code: u16) -> &'static str {
     match code {
         200 => "OK",
@@ -84,7 +84,7 @@ enum Option<T> {
 
 ### 实验：Option 不能当值直接用
 
-```rust
+```rust,ignore
 fn content_length() -> Option<u64> {
     Some(0)
 }
@@ -141,7 +141,7 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 ## 7.4 回到 Stage 01
 
-```rust
+```rust,ignore
 assert_eq!(Some(0), response.content_length());
 ```
 

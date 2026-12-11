@@ -2,7 +2,7 @@
 
 Stage 01 的路由组织只用了五行代码，却把 Rust 模块系统的核心机制都用到了：
 
-```rust
+```rust,ignore
 // src/routes/mod.rs
 mod health_check;
 
@@ -29,7 +29,7 @@ src/
 
 私有意味着「**只在当前模块及其子模块内可见**」。看最小实验：
 
-```rust
+```rust,ignore
 mod routes {
     mod health_check {
         pub fn health_check() {}
@@ -62,14 +62,14 @@ note: the module `health_check` is defined here
 
 `use` 把一条长路径引入当前作用域，省去重复书写：
 
-```rust
+```rust,ignore
 use std::net::TcpListener;   // 之后直接写 TcpListener，不用 std::net::TcpListener
 use crate::routes::health_check;  // crate:: 从 crate 根开始寻址
 ```
 
 路径写错会得到 `E0432`：
 
-```rust
+```rust,ignore
 use crate::startup::run;   // 但根本没有声明 mod startup;
 
 fn main() {
@@ -87,7 +87,7 @@ error[E0432]: unresolved import `crate::startup`
 
 **`pub use` 则是另一件事：重导出（re-export）**。它把别人的东西变成「自己也有」，让外部可以用更短的路径访问。Stage 01 的 `src/routes/mod.rs` 就是典型用法：
 
-```rust
+```rust,ignore
 mod health_check;        // 模块本身保持私有（对外而言）
 
 pub use health_check::*; // 但把模块里的公共内容整体提到 routes 这一层
@@ -95,7 +95,7 @@ pub use health_check::*; // 但把模块里的公共内容整体提到 routes �
 
 效果是：
 
-```rust
+```rust,ignore
 // startup.rs 里两种写法的对比
 use crate::routes::health_check::health_check;  // 如果没有 pub use，就必须穿透到私有模块——E0603
 use crate::routes::health_check;                // 有了 pub use，直接从 routes 拿到函数

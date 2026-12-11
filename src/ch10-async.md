@@ -19,7 +19,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 ## 10.2 报错一：非 async 上下文里使用 .await
 
-```rust
+```rust,ignore
 async fn health_check() -> u16 {
     200
 }
@@ -43,7 +43,7 @@ error[E0728]: `await` is only allowed inside `async` functions and blocks
 
 修复就是 Stage 01 的标准写法：给 `main` 加上 `async`，并用 `#[tokio::main]` 提供运行时：
 
-```rust
+```rust,ignore
 #[tokio::main]
 async fn main() {
     let status = health_check().await;
@@ -57,7 +57,7 @@ async fn main() {
 
 这是初学者最常见的异步错误，也是编译器提示最友好的一个：
 
-```rust
+```rust,ignore
 async fn get_port() -> u16 {
     8000
 }
@@ -89,7 +89,7 @@ help: consider `await`ing on the `Future`
 
 `helpers.rs` 里，测试需要在发 HTTP 请求的同时让服务在后台跑着：
 
-```rust
+```rust,ignore
 drop(tokio::spawn(server));
 ```
 
@@ -107,7 +107,7 @@ go srv.Serve(ln)   // 不等它结束，主流程继续
 
 普通单元测试用 `#[test]`；异步测试用 `#[tokio::test]`，它 = `#[test]` + 为这一个用例启动运行时：
 
-```rust
+```rust,ignore
 #[tokio::test]
 async fn health_check_works() {
     let app = spawn_app().await;                 // 等测试服务起来

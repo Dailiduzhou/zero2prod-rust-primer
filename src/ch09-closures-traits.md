@@ -2,7 +2,7 @@
 
 Stage 01 的装配核心是一行链式调用：
 
-```rust
+```rust,ignore
 let server = HttpServer::new(|| App::new().route("/health_check", web::get().to(health_check)))
     .listen(listener)?
     .run();
@@ -37,7 +37,7 @@ fn main() {
 
 ### 实验：move 闭包拿走所有权之后
 
-```rust
+```rust,ignore
 fn main() {
     let address = String::from("http://127.0.0.1:8000");
     let worker = move || {
@@ -73,7 +73,7 @@ Stage 01 的思考题：为什么不能像 Gin 那样 `r := gin.Default()` 建�
 
 框架的选择是：**传入一个「能反复造出 App」的工厂**。闭包 `|| App::new().route(...)` 就是这个工厂——每个工作线程调用一次，各拿各的实例：
 
-```rust
+```rust,ignore
 // 概念模型：框架内部大致在做这样的事（简化伪代码）
 for _worker in 0..thread_count {
     let app = factory();   // 每个线程调用闭包，得到自己的 App
@@ -116,7 +116,7 @@ fn main() {
 
 ### 实验一：没有 Debug 就不能 `{:?}`
 
-```rust
+```rust,ignore
 struct TestApp {
     address: String,
 }
@@ -142,7 +142,7 @@ help: consider annotating `TestApp` with `#[derive(Debug)]`
 
 ### 实验二：assert_eq! 需要 PartialEq
 
-```rust
+```rust,ignore
 #[derive(Debug)]
 struct TestApp {
     address: String,

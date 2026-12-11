@@ -14,9 +14,17 @@ cargo install mdbook
 # 构建静态站点到 book/
 mdbook build
 
+# 编译并运行书中标注为可运行的代码示例（故意写错的示例已标 ignore，会被跳过）
+mdbook test
+
 # 本地预览（自动重新构建，默认 http://localhost:3000）
 mdbook serve --open
 ```
+
+## CI/CD
+
+- **CI**（`.github/workflows/ci.yml`）：每次 Push / PR 自动执行 `mdbook build` + `mdbook test`，保证站点可构建、书中可运行示例全部通过编译与运行检查。
+- **CD**（`.github/workflows/deploy.yml`）：推送到 `main` 时自动构建并部署到 **GitHub Pages**。首次使用前，在仓库 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**；部署地址可从 Actions 运行记录的 `deploy` 步骤输出中获取。
 
 ## 内容地图
 

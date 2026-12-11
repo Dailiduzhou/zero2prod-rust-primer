@@ -11,7 +11,7 @@ Go 只有一个 `string`，不可变、传值时复制头部。Rust 把字符串
 
 ## 4.1 两种类型的互转
 
-```rust
+```rust,ignore
 fn main() {
     let s: String = "hello";
     println!("{s}");
@@ -45,7 +45,7 @@ let view2: &str = owned.as_str();          // 等价的显式写法
 
 Stage 01 的测试里有这样的调用：
 
-```rust
+```rust,ignore
 client.get(format!("{}/health_check", app.address))
 ```
 
@@ -69,7 +69,7 @@ fn main() {
 
 `+` 运算符在 `String` 上的签名很特殊：左边被**移动**，右边必须是 `&str`。
 
-```rust
+```rust,ignore
 fn main() {
     let s1 = String::from("hello, ");
     let s2 = String::from("world");
@@ -107,7 +107,7 @@ println!("{url}");                                   // address 依然可用
 
 `helpers.rs` 的收尾：
 
-```rust
+```rust,ignore
 TestApp {
     address: format!("http://127.0.0.1:{port}"),
 }

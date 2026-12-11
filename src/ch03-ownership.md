@@ -12,7 +12,7 @@ Go 有 GC：你只管 `new`，运行时会回收。Rust 没有 GC，它的方案
 
 ## 3.1 Move：赋值即移交
 
-```rust
+```rust,ignore
 fn main() {
     let s1 = String::from("hello");
     let s2 = s1;
@@ -46,7 +46,11 @@ help: consider cloning the value if the performance cost is acceptable
 想要两份独立副本，就接受堆分配的成本，照 `help` 说的做：
 
 ```rust
-let s2 = s1.clone();   // 深拷贝，s1 依然有效
+fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1.clone();   // 深拷贝，s1 依然有效
+    println!("{s1}, {s2}");
+}
 ```
 
 ### Copy 类型：小值的例外
@@ -67,7 +71,7 @@ fn main() {
 
 把 Stage 01 的 `spawn_app` 简化成一个脱离框架的模型。`run` 接收 `TcpListener`（一个持有 socket 的资源类型）：
 
-```rust
+```rust,ignore
 use std::net::TcpListener;
 
 fn run(listener: TcpListener) {
@@ -104,7 +108,7 @@ note: consider changing this parameter type in function `run` to borrow instead 
 
 **修复方向**取决于语义：这里 `run` 需要拿走监听器去跑服务，所以正确做法是**移动之前先取出端口号**——Stage 01 的 `helpers.rs` 正是这么写的，顺序不是随手排的：
 
-```rust
+```rust,ignore
 let listener = TcpListener::bind("127.0.0.1:0").expect("Failed to bind random port");
 // 必须在 listener 的所有权移交给 run 之前先读出实际分配的端口号
 let port = listener.local_addr().unwrap().port();
@@ -133,7 +137,7 @@ fn main() {
 
 借用分两种，规则一句话：**同一时刻，要么有任意多个 `&T`，要么有且仅有一个 `&mut T`，不能混着来。**
 
-```rust
+```rust,ignore
 fn main() {
     let mut s = String::from("hello");
     let r = &s;          // 只读借用
@@ -162,7 +166,7 @@ error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immuta
 
 所有者离开作用域时，Rust 自动调用其 `drop` 逻辑释放资源（对应 Go 里靠 GC 或 `defer Close()` 做的事）。也可以主动调用 `drop(x)` 提前结束一个值的生命：
 
-```rust
+```rust,ignore
 drop(tokio::spawn(server));
 ```
 

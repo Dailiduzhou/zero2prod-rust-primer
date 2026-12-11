@@ -15,7 +15,7 @@ Stage 01 只用后者，而且是**黑盒**：通过真实 HTTP 请求验证契�
 
 ## 11.2 测试函数与断言宏
 
-```rust
+```rust,ignore
 #[test]                       // 普通同步测试
 fn two_plus_two() {
     assert_eq!(2 + 2, 4);
@@ -29,7 +29,7 @@ async fn health_check_works() {
 
 三个最常用宏（它们不是函数，结尾带 `!`）：
 
-```rust
+```rust,ignore
 assert!(response.status().is_success());          // 条件为假则 panic
 assert_eq!(Some(0), response.content_length());   // 左右必须相等，否则 panic 并打印双方
 assert_ne!(a, b);                                  // 左右必须不等
@@ -39,7 +39,7 @@ assert_ne!(a, b);                                  // 左右必须不等
 
 每个断言都可以追加自定义失败信息：
 
-```rust
+```rust,ignore
 assert!(response.status().is_success(), "health check should return 2xx");
 ```
 
@@ -47,7 +47,7 @@ assert!(response.status().is_success(), "health check should return 2xx");
 
 Stage 01 测试的分段注释不是装饰，而是约定：
 
-```rust
+```rust,ignore
 #[tokio::test]
 async fn health_check_works() {
     // Arrange：启动隔离服务、准备客户端
@@ -75,7 +75,7 @@ async fn health_check_works() {
 
 Rust 有三种注释，前两种会被 `cargo doc` 收进 API 文档：
 
-```rust
+```rust,ignore
 //! 模块级文档：说明这个文件/模块整体的职责。
 //! 出现在文件顶部（或 mod 块内部开头）。
 
@@ -94,7 +94,7 @@ Go 的 `godoc` 约定是「注释以标识符开头、写在声明上方」；Ru
 
 文档里可以用 `` [`路径`] `` 链接到其他 API。写错了路径，普通构建不报错，但 rustdoc 会警告——而 Stage 01 的 CI 用 `RUSTDOCFLAGS="-D warnings"` 把警告升级为错误：
 
-```rust
+```rust,ignore
 /// 启动服务，详见 [`startup::run`]。   // 但当前作用域里没有 startup 模块
 pub fn run() {}
 ```

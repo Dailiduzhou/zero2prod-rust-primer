@@ -2,7 +2,7 @@
 
 Stage 01 的二进制入口只有两行，却集中了 Rust 错误处理的全部日常：
 
-```rust
+```rust,ignore
 #[tokio::main]
 async fn main() -> Result<(), std::io::Error> {
     let listener = TcpListener::bind("127.0.0.1:8000")?;
@@ -83,7 +83,7 @@ return uint16(port), nil
 
 ### 约束一：只能用在返回 `Result`（或 `Option`）的函数里
 
-```rust
+```rust,ignore
 fn main() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0")?;
     println!("{:?}", listener.local_addr());
@@ -120,7 +120,7 @@ fn main() -> Result<(), std::io::Error> {
 
 一个函数里可能出现多种错误，`?` 要求它们能转成**函数签名里声明的那一种**（通过 `From` trait 自动转换）：
 
-```rust
+```rust,ignore
 use std::num::ParseIntError;
 
 fn parse_config() -> Result<u16, ParseIntError> {
@@ -160,7 +160,7 @@ fn parse_config() -> Result<u16, Box<dyn std::error::Error>> {
 
 ## 8.4 回到 Stage 01
 
-```rust
+```rust,ignore
 async fn main() -> Result<(), std::io::Error> {
     let listener = TcpListener::bind("127.0.0.1:8000")?;
     run(listener)?.await

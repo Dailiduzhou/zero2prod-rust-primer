@@ -74,7 +74,7 @@ fn main() {
 
 然后写集成测试 `tests/api.rs`：
 
-```rust
+```rust,ignore
 use onlybin::health_check;
 
 #[test]
@@ -110,7 +110,7 @@ error[E0432]: unresolved import `onlybin`
 
 注意 Stage 01 的测试不是 `tests/health_check.rs`，而是 `tests/api/main.rs` + 子模块：
 
-```rust
+```rust,ignore
 // tests/api/main.rs
 mod health_check;
 mod helpers;
