@@ -90,7 +90,7 @@ pub async fn health_check() -> HttpResponse {
 
 想看看成熟的 Rustdoc 文档长什么样，推荐打开 docs.rs 上的 [serde 文档](https://docs.rs/serde)：crate 级总览（来自 `//!`）、每个公开项的契约说明（来自 `///`）、内嵌的可运行示例，都由同一套 `cargo doc` 工具链生成。docs.rs 为几乎所有已发布的 crate 托管这样的文档。
 
-![docs.rs 上的 serde 文档首页](images/docs-rs-serde.png)
+![docs.rs 上的 serde_json 文档首页](images/doc-serde-json.png)
 
 Go 的 `godoc` 约定是「注释以标识符开头、写在声明上方」；Rust 用专门的注释语法把文档和普通注释在**词法层面**分开，文档内容支持完整 Markdown（标题、表格、链接、代码块）。
 
