@@ -164,5 +164,25 @@ error[E0616]: field `address` of struct `TestApp` is private
 
 ## 动手练习
 
-1. 给 `Config` 增加 `fn with_port(self, port: u16) -> Config`：消耗原值、改端口、返回新值（链式配置的常见写法）。调用后试着再打印原 `cfg`，预测并验证报错。
+1. **消耗所有权的链式配置**：补全下面的骨架，给 `Config` 增加 `with_port(self, port: u16) -> Config`（消耗原值、改端口、返回新值）。补全后先预测最后那行 `println!` 的报错，再编译验证：
+
+   ```rust,ignore
+   struct Config {
+       host: String,
+       port: u16,
+   }
+
+   impl Config {
+       fn with_port(self, port: u16) -> Config {
+           todo!("修改 self.port 并返回 self")
+       }
+   }
+
+   fn main() {
+       let cfg = Config { host: String::from("127.0.0.1"), port: 8000 };
+       let cfg2 = cfg.with_port(9000);
+       println!("{}", cfg2.port);
+       println!("{}", cfg.port);   // 这行会发生什么？
+   }
+   ```
 2. 把 `TestApp` 的 `address` 改回私有，补一个 `pub fn address(&self) -> &str` 访问器，并修改测试中的调用点。想想为什么这里返回 `&str` 而不是 `String`。

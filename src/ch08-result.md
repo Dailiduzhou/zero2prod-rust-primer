@@ -60,7 +60,7 @@ fn parse_port(raw: &str) -> Result<u16, std::num::ParseIntError> {
 }
 ```
 
-`?` 就是这个 `match` 的语法糖：**是 `Ok(v)` 就取出 `v` 继续执行；是 `Err(e)` 就立刻从当前函数 `return Err(e)`**。
+`?` 就是这个 `match` 的**语法糖** ：**是 `Ok(v)` 就取出 `v` 继续执行；是 `Err(e)` 就立刻从当前函数 `return Err(e)`**。
 
 ```rust
 fn parse_port(raw: &str) -> Result<u16, std::num::ParseIntError> {
@@ -174,4 +174,16 @@ async fn main() -> Result<(), std::io::Error> {
 ## 动手练习
 
 1. 把 PREREQ 自测代码里的 `parse_port` 与 `main` 拼成完整程序，先让 `main` 返回 `()` 并使用 `?`，采集 E0277，再改成返回 `Result` 修复。
-2. 写 `fn read_port_file(path: &str) -> Result<u16, Box<dyn std::error::Error>>`：读文件（`std::fs::read_to_string`）→ `trim()` → `parse()`，两步都用 `?`。分别用「文件不存在」和「内容是 abc」触发两种错误，观察打印出的错误链。
+2. **`?` 的错误转换练习**：补全下面的骨架（读文件 → `trim()` → `parse()`，两步都用 `?`），然后分别用「文件不存在」和「内容是 abc」触发两种错误，观察打印出的错误链：
+
+   ```rust,ignore
+   fn read_port_file(path: &str) -> Result<u16, Box<dyn std::error::Error>> {
+       let raw = todo!("用 std::fs::read_to_string 读文件，失败用 ? 传播");
+       let port = todo!("把 raw.trim() 解析成 u16，失败用 ? 传播");
+       Ok(port)
+   }
+
+   fn main() {
+       println!("{:?}", read_port_file("port.txt"));
+   }
+   ```

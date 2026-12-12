@@ -190,5 +190,24 @@ struct TestApp {
 
 ## 动手练习
 
-1. 写 `fn run_twice(f: impl Fn()) { f(); f(); }`（`impl Fn()` 表示「接受任何实现了无参调用 trait 的值」），分别传一个普通函数和一个捕获了局部变量的闭包给它。
+1. **函数与闭包同参练习**：补全下面的骨架，分别传一个普通函数和一个捕获了局部变量的闭包给 `run_twice`（`impl Fn()` 表示「接受任何实现了无参调用 trait 的值」），观察输出：
+
+   ```rust,ignore
+   fn run_twice(f: impl Fn()) {
+       f();
+       f();
+   }
+
+   fn plain() {
+       println!("called from a plain function");
+   }
+
+   fn main() {
+       run_twice(plain);
+
+       let name = String::from("muxi");
+       let closure = todo!("定义一个打印 name 的闭包");
+       run_twice(closure);
+   }
+   ```
 2. 给一个结构体依次做三个实验：不加 derive 直接 `{:?}` 打印；只加 `Debug` 后 `assert_eq!`；补全 `Debug + PartialEq` 后跑通。把三条报错各读一遍，注意 `help` 的措辞差异。

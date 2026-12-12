@@ -11,6 +11,8 @@ let server = zero2prod::startup::run(listener).expect("Failed to bind address");
 
 ## 2.1 变量默认不可变
 
+变量默认「不可变」，乍听之下可能很扯，但是它能拦下很多意料之外的修改，是我们守护代码安全的一个很好的机制。
+
 Go 里 `x := 5` 之后随时可以 `x = 6`。Rust 里，`let` 声明的绑定**默认不可变**：
 
 ```rust,ignore
@@ -83,11 +85,12 @@ error[E0308]: mismatched types
 | `char` | Unicode 标量值，4 字节 | `rune` |
 | `()` | 单元类型，「没有值」 | 无（接近函数无返回值） |
 
-字符串类型（`String` / `&str`）专门留到第 4 章。
+字符串类型（`String` / `&str`）会在第 4 章详细讲解。
 
 ## 2.3 表达式 vs 语句：分号决定值
 
-Rust 是**面向表达式**的语言。几乎所有东西都有值，分号会把表达式变成语句、丢掉它的值：
+Rust 是**面向表达式**的语言。几乎所有东西都有值——`{}` 花括号代码块、`if` / `if let`、`match`、函数调用，甚至函数体本身，都是表达式；只有 `let` 声明、分号结尾的语句等少数构造没有值。
+分号会把表达式变成语句、丢掉它的值：
 
 ```rust,ignore
 fn main() {
@@ -127,7 +130,53 @@ fn add_one_verbose(x: u16) -> u16 {
 }
 ```
 
-`if` 也是表达式，可以当三元运算符用（Go 没有三元运算符，这里反而更简洁）：
+但**中途提前返回就必须显式写 `return`**。典型场景是 `if-else`：分支里的值想直接交给调用方，不能只写表达式——
+
+```rust,ignore
+fn describe_port(port: u16) -> &'static str {
+    if port == 8000 {
+        "web"
+    }
+    "other"
+}
+
+fn main() {
+    println!("{}", describe_port(8000));
+}
+```
+
+```text
+error[E0308]: mismatched types
+ --> src/main.rs:3:9
+  |
+3 | |         "web"
+  | |         ^^^^^ expected `()`, found `&str`
+  |
+  = note: `if` expressions without `else` arms expect their inner expression to be `()`
+  |
+help: you might have meant to return this value
+  |
+3 |         return "web";
+  |         ++++++      +
+```
+
+没有 `else` 的 `if` 在这里是一条**语句**，编译器要求块内表达式类型为 `()`，所以 `"web"` 被拒之门外；而后面的 `"other"` 才是函数的返回值。照 `help` 修复：
+
+```rust
+fn describe_port(port: u16) -> &'static str {
+    if port == 8000 {
+        return "web";   // 中途提前返回：必须 return，且以分号结尾
+    }
+    "other"              // 函数末尾的表达式：隐式返回，无需 return
+}
+
+fn main() {
+    println!("{}", describe_port(8000));   // web
+    println!("{}", describe_port(9000));   // other
+}
+```
+
+`if` 也是表达式，可以当三元运算符用：
 
 ```rust
 let port = 8000;
@@ -161,5 +210,26 @@ let port = listener.local_addr().unwrap().port();
 
 ## 动手练习
 
-1. 写一个函数 `fn describe_port(port: u16) -> &'static str`，用 `if` 表达式实现：8000 返回 `"web"`，其余返回 `"other"`。先故意在分支末尾加分号，观察报错再修掉。
-2. 用遮蔽把 `"8080"` 解析成 `u16`，再把得到的数字遮蔽成 `String`（提示：`to_string()`），每步打印。
+1. **分号实验**：把下面代码放进 `src/main.rs`，先运行 `cargo build` 阅读报错，再修复到能正常打印 `web`：
+
+   ```rust,ignore
+   fn describe_port(port: u16) -> &'static str {
+       if port == 8000 { "web"; } else { "other"; }
+   }
+
+   fn main() {
+       println!("{}", describe_port(8000));
+   }
+   ```
+
+2. **遮蔽实验**：下面代码把 `"8080"` 先解析成 `u16`、再遮蔽成 `String`。先预测两次打印各自输出的值与类型，运行验证；然后把第二行的 `let` 删掉（变成 `raw = raw.parse().unwrap();`），重新编译，解释为什么这次报 E0308：
+
+   ```rust
+   fn main() {
+       let raw = "8080";
+       let raw: u16 = raw.parse().unwrap();
+       println!("{raw}");
+       let raw = raw.to_string();
+       println!("{raw}");
+   }
+   ```

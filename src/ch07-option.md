@@ -10,7 +10,21 @@ assert_eq!(Some(0), response.content_length());
 
 ## 7.1 enum：可以是「这一种或那一种」的类型
 
-Go 的 `iota` 枚举只是整数的别名；Rust 的 `enum` 是**代数数据类型**：每个变体可以携带不同的数据。
+Go 的 `iota` 枚举只是整数的别名；Rust 的 `enum` 是**代数数据类型**：每个变体可以携带不同的数据。Go 对照——
+
+```go
+type Method int
+
+const (
+	MethodGet Method = iota
+	MethodPost
+)
+
+// Go 的枚举无法表达「Other 携带一个字符串」，
+// 只能另开一个结构体字段，靠约定维护它们的关系
+```
+
+而 Rust 把「是哪一种」和「携带的数据」收进同一个类型：
 
 ```rust
 enum Method {
@@ -149,5 +163,21 @@ assert_eq!(Some(0), response.content_length());
 
 ## 动手练习
 
-1. 写 `fn describe_len(len: Option<u64>) -> String`：`Some(0)` 返回 `"empty"`，`Some(n)` 返回格式化后的长度，`None` 返回 `"unknown"`。先故意漏掉 `None` 臂看 E0004，再补全。
+1. **穷尽匹配练习**：补全下面的骨架，使 `Some(0)` 返回 `"empty"`、`Some(n)` 返回格式化后的长度、`None` 返回 `"unknown"`。先直接编译这个缺了 `None` 臂的版本看 E0004，再补全：
+
+   ```rust,ignore
+   fn describe_len(len: Option<u64>) -> String {
+       match len {
+           Some(0) => String::from("empty"),
+           Some(n) => todo!("用 format! 返回长度"),
+           // 注意：这里故意缺少 None 臂
+       }
+   }
+
+   fn main() {
+       println!("{}", describe_len(Some(0)));
+       println!("{}", describe_len(Some(128)));
+       println!("{}", describe_len(None));
+   }
+   ```
 2. 用 `if let` 改写 `describe_len` 中 `Some(0)` 之外的分支，对比两种写法的可读性。

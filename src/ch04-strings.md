@@ -43,6 +43,28 @@ let view2: &str = owned.as_str();          // 等价的显式写法
 
 ## 4.2 为什么函数参数优先用 `&str`
 
+同一个「打招呼」功能，三种参数签名带来三种调用体验：
+
+```rust
+fn greet_owned(name: String) { println!("hello, {name}"); }  // 拿走所有权
+fn greet_ref(name: &String) { println!("hello, {name}"); }   // 只接受 String 的引用
+fn greet_str(name: &str) { println!("hello, {name}"); }      // 最通用
+
+fn main() {
+    let owned = String::from("muxi");
+
+    greet_ref(&owned);     // &String：只能传 String 的引用
+    greet_str(&owned);     // &str：&String 自动转换（deref 转换）
+    greet_str("rust");     // &str：字面量本身就是 &str，直接传
+    // greet_ref("rust");  // 取消注释报 E0308：字面量不是 &String
+
+    greet_owned(owned);    // String：所有权被移动进函数
+    // println!("{owned}"); // 取消注释报 E0382：owned 已被移动
+}
+```
+
+对照可见：`String` 参数逼调用方交出所有权（或克隆），`&String` 参数把字面量挡在门外，只有 `&str` 两种来源都接受。
+
 Stage 01 的测试里有这样的调用：
 
 ```rust,ignore
@@ -92,12 +114,14 @@ error[E0382]: borrow of moved value: `s1`
 
 `+` 的实现会**复用 `s1` 的堆缓冲区**，把 `s2` 的内容追加进去再返回——为了零额外分配，代价是 `s1` 被消耗。这是所有权规则的又一次现身，而不是字符串特有的怪癖。
 
-实际工程里更常用 `format!` 宏，它**只借用不移动**，可读性也更好：
+实际工程里更常用 `format!` 宏，它**只借用不移动**，可读性也更好。
+
+传参规则要记清：**无论传入的是 `String`、`&str` 还是数字，`format!` 都只会借用它们**——宏在展开时自动对每个实参取引用（相当于手动写 `&address`），用 `{}` 占位符调用其 `Display` 实现完成格式化。因此 `String` 实参不会被移动，格式化完成后原变量照常可用；而 `format!` 自身返回的是一个全新的、由你拥有的 `String`：
 
 ```rust
 let port = 54321;
-let address = format!("http://127.0.0.1:{port}");   // 花括号内可直接写变量名（内插）
-let url = format!("{}/health_check", address);       // 也可以按位置传入表达式
+let address: String = format!("http://127.0.0.1:{port}");   // 花括号内可直接写变量名（内插）
+let url: String = format!("{}/health_check", address);       // 也可以按位置传入表达式
 println!("{url}");                                   // address 依然可用
 ```
 

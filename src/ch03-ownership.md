@@ -135,7 +135,7 @@ fn main() {
 
 ### 可变借用与「多读或单写」
 
-借用分两种，规则一句话：**同一时刻，要么有任意多个 `&T`，要么有且仅有一个 `&mut T`，不能混着来。**
+借用分两种，规则一句话：**同一时刻，要么有任意多个 `&T`，要么有且仅有一个 `&mut T`。**
 
 ```rust,ignore
 fn main() {
@@ -185,5 +185,17 @@ drop(tokio::spawn(server));
 ## 动手练习
 
 1. 写出「先 `run(listener)` 再读端口」的错误版本，跑 `cargo build`，把报错里三处标注（`move occurs`、`value moved here`、`value borrowed here after move`）分别对应到代码行，再恢复正确顺序。
-2. 写 `fn shout(s: &mut String)`，把传入的字符串转成大写（提示：`s.make_ascii_uppercase()`）。在 `main` 里调用它前后各打印一次字符串，体会「可变借用结束后，原变量照常可用」。
-3. 制造一次 E0502，然后通过调整使用顺序（而不是 `clone`）修复它。
+2. **可变借用练习**：补全下面的骨架，把传入的字符串转成大写（提示：`s.make_ascii_uppercase()`），在 `main` 里调用前后各打印一次，体会「可变借用结束后，原变量照常可用」：
+
+   ```rust,ignore
+   fn shout(s: &mut String) {
+       todo!("把 s 转成大写")
+   }
+
+   fn main() {
+       let mut s = String::from("hello");
+       println!("before: {s}");
+       shout(&mut s);
+       println!("after: {s}");
+   }
+   ```

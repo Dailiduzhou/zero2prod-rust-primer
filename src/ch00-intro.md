@@ -2,7 +2,7 @@
 
 这是一本**最小、够用的 Rust 语法热身书**，写给已经会用 Go 写 Web 服务、但还没碰过 Rust 的你。
 
-它不是一本完整的语言教材，而是 [zero2prod](https://github.com/LukeMathWalker/zero-to-production) 项目 **Stage 01（最小 Web 服务骨架）** 的伴读材料：Stage 01 里出现的每一个「卡得住 Go 选手」的语法点，都在这里用一个最小例子讲透，再回到工程代码里重读一遍。
+它不是一本完整的语言教材，而是 [zero2prod](https://github.com/Dailiduzhou/zero2prod) 项目 **Stage 01（最小 Web 服务骨架）** 的伴读材料：Stage 01 里出现的每一个「卡得住 Go 选手」的语法点，都在这里用一个最小例子讲透，再回到工程代码里重读一遍。
 
 ## 怎么读这本书
 
@@ -56,7 +56,7 @@ help: consider making this binding mutable
 | `help` 建议 | `let mut x = 5` | 编译器经常直接给出**可应用的修复**，`+++` 是要加的内容 |
 | 关联 warning | 本例省略 | 警告不阻断编译，但项目 CI 会用 `-D warnings` 把它们升级为错误 |
 
-> **经验法则**：先读摘要，再读 `help`，最后回头读上下文标注。Rust 编译器的建议质量很高，照着改通常就对；但**理解为什么**，要靠本书后面的章节。
+> **经验法则**：先读摘要，再读 `help`，最后回头读上下文标注。Rust 编译器的建议质量很高，照着改通常就对。这也是编译器老师给你上的珍贵一课。
 
 ## 环境约定
 

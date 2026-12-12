@@ -10,12 +10,14 @@ Go 的并发靠 `go fn()` 起 goroutine，阻塞 I/O 由运行时悄悄调度。
 - `.await` 才是「等它完成，把结果给我」，只能写在 `async` 上下文里；
 - 需要一个**运行时（runtime）**来驱动这些任务，tokio 就是事实标准。`#[tokio::main]` 做的事是：启动运行时，并在上面运行你的异步 `main`。
 
-先给本章例子配上依赖：
+先给本章例子配上依赖。在练习项目里执行 `cargo add tokio --features macros,rt-multi-thread`，或直接把下面这段写进 `Cargo.toml`：
 
 ```toml
 [dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
+
+`features` 照抄即可：它们分别启用 `#[tokio::main]` 等宏和多线程运行时，具体含义留到后续阶段再深究。
 
 ## 10.2 报错一：非 async 上下文里使用 .await
 
@@ -129,5 +131,17 @@ async fn health_check_works() {
 
 ## 动手练习
 
-1. 写一个 `async fn double(x: u16) -> u16`，在 `#[tokio::main]` 的 `main` 里先故意漏掉 `.await` 触发 E0308，再修复并打印结果。
-2. 用 `tokio::spawn` 在后台运行一个打印任务，`main` 里打印另一行后立刻结束；多次运行观察输出顺序，体会「spawn 不等待」；然后把 `drop(handle)` 换成 `handle.await.unwrap()`，再观察顺序变化。
+1. **spawn 与等待练习**：补全下面的骨架，多次运行观察输出顺序，体会「spawn 不等待」；然后把 `drop(handle)` 换成 `handle.await.unwrap()`，再观察顺序变化：
+
+   ```rust,ignore
+   #[tokio::main]
+   async fn main() {
+       let handle = tokio::spawn(async {
+           todo!("打印一行后台消息，例如 background task finished")
+       });
+
+       println!("main is done");
+       drop(handle);
+       // 第二步：把上一行换成 handle.await.unwrap(); 再运行几次
+   }
+   ```

@@ -88,6 +88,10 @@ pub async fn health_check() -> HttpResponse {
 // 普通注释：只在源码里可见，不进文档。
 ```
 
+想看看成熟的 Rustdoc 文档长什么样，推荐打开 docs.rs 上的 [serde 文档](https://docs.rs/serde)：crate 级总览（来自 `//!`）、每个公开项的契约说明（来自 `///`）、内嵌的可运行示例，都由同一套 `cargo doc` 工具链生成。docs.rs 为几乎所有已发布的 crate 托管这样的文档。
+
+![docs.rs 上的 serde 文档首页](images/docs-rs-serde.png)
+
 Go 的 `godoc` 约定是「注释以标识符开头、写在声明上方」；Rust 用专门的注释语法把文档和普通注释在**词法层面**分开，文档内容支持完整 Markdown（标题、表格、链接、代码块）。
 
 ### 实验：坏掉的文档链接会被 CI 拦下
@@ -125,4 +129,17 @@ RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --open   # 文档检查并预览
 ## 动手练习
 
 1. 完成 Stage 01 的 `GET /ping` 练习：新路由 + `///` 契约文档 + 黑盒测试，跑通四件套后在浏览器文档里搜到你的 `ping`。
-2. 给 `ping` 的文档故意加一条指向不存在项的链接，运行带 `-D warnings` 的 `cargo doc` 观察报错，再修复。
+2. **坏文档链接实验**：在完成练习 1 的 `src/routes/ping.rs` 基础上，把文档注释换成下面这样（链接指向不存在的 `ResponseBody`），运行 `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` 观察报错，再修复：
+
+   ```rust,ignore
+   //! Ping 连通性测试端点。
+
+   use actix_web::HttpResponse;
+
+   /// `GET /ping` 连通性端点：返回 `200 OK` 与纯文本 `"pong"`。
+   ///
+   /// 响应体格式详见 [`ResponseBody`]。
+   pub async fn ping() -> HttpResponse {
+       HttpResponse::Ok().body("pong")
+   }
+   ```

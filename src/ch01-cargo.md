@@ -14,7 +14,7 @@
 | `cargo test` | `go test ./...` | 编译并运行单元测试与集成测试 |
 | `cargo fmt` | `gofmt` | 格式化；CI 里用 `cargo fmt --all -- --check` 做门禁 |
 | `cargo clippy` | `golangci-lint` | 官方静态检查，`-D warnings` 表示警告即错误 |
-| `cargo doc --open` | `godoc` | 生成并在浏览器打开本项目的 HTML API 文档 |
+| `cargo doc --open` | `go doc -http` | 生成并在浏览器打开本项目的 HTML API 文档 |
 
 `Cargo.toml` 里最基础的两段：
 
@@ -127,5 +127,4 @@ mod helpers;
 
 ## 动手练习
 
-1. 用 `cargo new demo` 建一个新项目，把 `src/main.rs` 里的逻辑拆成 `src/lib.rs` + 薄 `main.rs`，再写一个 `tests/` 集成测试调用库函数，跑通 `cargo test`。
-2. 故意在 `src/lib.rs` 里写 `let x: u16 = "8000";`，分别运行 `cargo check` 与 `cargo build`，体会前者「只检查不产出」的速度差异。
+1. 故意在 `src/lib.rs` 里写 `let x: u16 = "8000";`，分别运行 `cargo check` 与 `cargo build`，体会前者「只检查不产出」的速度差异。
